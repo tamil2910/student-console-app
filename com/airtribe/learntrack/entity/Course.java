@@ -3,11 +3,11 @@ package airtribe.learntrack.entity;
 public class Course extends BaseModel {
   private String courseName;
   private String description;
-  private String durationInWeeks;
+  private int durationInWeeks;
   private Boolean active = true;
 
   public Course() {}
-  public Course(String courseName, String description, String durationInWeeks, Boolean active) {
+  public Course(String courseName, String description, int durationInWeeks, Boolean active) {
     this.courseName = courseName;
     this.description = description;
     this.durationInWeeks = durationInWeeks;
@@ -26,7 +26,7 @@ public class Course extends BaseModel {
     return description;
   }
 
-  public String getDurationInWeeks() {
+  public int getDurationInWeeks() {
     return durationInWeeks;
   }
 
@@ -42,7 +42,7 @@ public class Course extends BaseModel {
     this.description = description;
   }
 
-  public void setDurationInWeeks(String durationInWeeks) {
+  public void setDurationInWeeks(int durationInWeeks) {
     this.durationInWeeks = durationInWeeks;
   }
 

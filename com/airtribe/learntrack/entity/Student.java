@@ -43,6 +43,10 @@ public class Student extends BaseModel {
     this.firstName = firstName;
   }
 
+  public void setId(int id) {
+    super.setId(id);
+  }
+
   public void setLastName(String lastName) {
     this.lastName = lastName;
   }

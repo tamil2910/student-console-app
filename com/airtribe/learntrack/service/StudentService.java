@@ -3,6 +3,7 @@ package airtribe.learntrack.service;
 import java.util.List;
 
 import airtribe.learntrack.entity.Student;
+import airtribe.learntrack.util.Utility;
 
 public class StudentService extends BaseService<Student> implements CrudMethodsInterface<Student> {
 
@@ -18,6 +19,7 @@ public class StudentService extends BaseService<Student> implements CrudMethodsI
     student.setLastName(payload.getLastName());
     student.setEmail(payload.getEmail());
     student.setBatch(payload.getBatch());
+    student.setId(Utility.getNextStudentId());
     return addItem(student);
   }
 
@@ -29,6 +31,7 @@ public class StudentService extends BaseService<Student> implements CrudMethodsI
     student.setLastName(payload.getLastName());
     student.setEmail(payload.getEmail());
     student.setBatch(payload.getBatch());
+    student.setId(id);
     return updateItem(id, student);
   }
 

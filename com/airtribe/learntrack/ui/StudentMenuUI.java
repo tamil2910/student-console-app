@@ -13,6 +13,8 @@ public class StudentMenuUI {
   private static StudentController studentController = new StudentController(new StudentService());
   private static final Scanner scanner = new Scanner(System.in);
 
+  public StudentMenuUI() {}
+
   public StudentMenuUI(Student student, StudentController studentController) {
     StudentMenuUI.student = student;
     StudentMenuUI.studentController = studentController;
@@ -125,7 +127,9 @@ public class StudentMenuUI {
   public void listStudents() {
     List<Student> allStudents = StudentMenuUI.studentController.studentsList();
     for (Student student : allStudents) {
-      System.out.println("Student: " + student.getFirstName() + " " + student.getLastName() + ", Email: " + student.getEmail() + ", Batch: " + student.getBatch());
+      System.out.println("Students: ");
+      System.out.println("ID: " + student.getId() + ",\n Name: " + student.getFirstName() + " " + student.getLastName() + ",\n Email: " + student.getEmail() + ",\n Batch: " + student.getBatch());
+      System.out.println("-----------------------------------");
     }
 
     this.displayStudentMenu();
