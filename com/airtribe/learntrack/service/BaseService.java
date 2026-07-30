@@ -3,7 +3,9 @@ package airtribe.learntrack.service;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BaseService<T> {
+import airtribe.learntrack.entity.BaseModel;
+
+public class BaseService<T extends BaseModel> {
   private final List<T> entityList = new ArrayList<>();
   public BaseService(T entity) {}
 
@@ -14,18 +16,25 @@ public class BaseService<T> {
   }
 
   public T updateItem(int id, T entity) {
-    // Implementation for updating the entity goes here
-    entityList.set(id, entity);
-    return entity;
+    // Update by business ID instead of list index.
+    for (int i = 0; i < entityList.size(); i++) {
+      if (entityList.get(i).getId() == id) {
+        entityList.set(i, entity);
+        return entity;
+      }
+    }
+    return null;
   }
 
   public Boolean deleteItem(int id) {
-    // Implementation for deleting the entity goes here
-
-    Boolean isContains = entityList.size() > id && id >= 0;
-
-    T removedEntity = isContains ? entityList.remove(id) : null;
-    return removedEntity != null ? true : false;
+    // Delete by business ID instead of list index.
+    for (int i = 0; i < entityList.size(); i++) {
+      if (entityList.get(i).getId() == id) {
+        entityList.remove(i);
+        return true;
+      }
+    }
+    return false;
   } 
 
   public List<T> getAllItems() {
@@ -34,7 +43,12 @@ public class BaseService<T> {
   }
 
   public T getItemById(int id) {
-    return entityList.size() > id && id >= 0 ? entityList.get(id) : null;
+    for (T entity : entityList) {
+      if (entity.getId() == id) {
+        return entity;
+      }
+    }
+    return null;
   }
 
 }

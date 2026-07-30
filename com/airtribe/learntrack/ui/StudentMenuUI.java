@@ -1,10 +1,12 @@
 package airtribe.learntrack.ui;
 
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
 import airtribe.learntrack.controller.StudentController;
 import airtribe.learntrack.entity.Student;
+import airtribe.learntrack.exception.ValidationException;
 import airtribe.learntrack.service.StudentService;
 
 public class StudentMenuUI {
@@ -24,10 +26,20 @@ public class StudentMenuUI {
     System.out.println("Please select an option from the Student Management Menu:");
     System.out.println("1. Create Student");
     System.out.println("2. List Students");
-    System.out.println("3. Back to Main Menu");
+    System.out.println("3. Update Student");
+    System.out.println("4. Delete Student");
+    System.out.println("5. Back to Main Menu");
 
-    int studentMenuOption = scanner.nextInt();
-    scanner.nextLine(); // Consume the newline character
+    int studentMenuOption;
+    try {
+      studentMenuOption = scanner.nextInt();
+      scanner.nextLine(); // Consume the newline character
+    } catch (InputMismatchException e) {
+      scanner.nextLine();
+      System.out.println("Invalid option. Please enter a valid number.");
+      this.displayStudentMenu();
+      return;
+    }
 
     switch (studentMenuOption) {
       case 1:
@@ -39,6 +51,14 @@ public class StudentMenuUI {
         this.listStudents();
         break;
       case 3:
+        System.out.println("Update Student Selected");
+        this.updateStudent();
+        break;
+      case 4:
+        System.out.println("Delete Student Selected");
+        this.deleteStudent();
+        break;
+      case 5:
         System.out.println("Back to Main Menu Selected");
         new MenuUI().displayMainMenu();
         break;
@@ -133,6 +153,72 @@ public class StudentMenuUI {
     }
 
     this.displayStudentMenu();
+  }
+
+  public void updateStudent() {
+    int studentId = getValidStudentIdInput();
+    Student existingStudent = StudentMenuUI.studentController.getItemById(studentId);
+    if (existingStudent == null) {
+      System.out.println("Student with ID " + studentId + " not found.");
+      this.displayStudentMenu();
+      return;
+    }
+
+    String firstName = getValidFirstName();
+    String lastName = getValidLastName();
+    String email = getValidEmail();
+    String batch = getValidBatch();
+
+    Student updatedStudentPayload = new Student();
+    updatedStudentPayload.setFirstName(firstName);
+    updatedStudentPayload.setLastName(lastName);
+    updatedStudentPayload.setEmail(email);
+    updatedStudentPayload.setBatch(batch);
+
+    try {
+      Student updatedStudent = StudentMenuUI.studentController.updateStudent(studentId, updatedStudentPayload);
+      if (updatedStudent != null) {
+        System.out.println("Student updated successfully: " + updatedStudent.getFirstName() + " " + updatedStudent.getLastName());
+      } else {
+        System.out.println("Failed to update student.");
+      }
+    } catch (ValidationException e) {
+      System.out.println(e.getMessage());
+    }
+    this.displayStudentMenu();
+  }
+
+  public void deleteStudent() {
+    int studentId = getValidStudentIdInput();
+
+    try {
+      Boolean deleted = StudentMenuUI.studentController.deleteStudent(studentId);
+      if (deleted) {
+        System.out.println("Student deleted successfully.");
+      } else {
+        System.out.println("Student with ID " + studentId + " not found.");
+      }
+    } catch (ValidationException e) {
+      System.out.println(e.getMessage());
+    }
+    this.displayStudentMenu();
+  }
+
+  private int getValidStudentIdInput() {
+    while (true) {
+      System.out.println("Enter Student ID:");
+      try {
+        int studentId = scanner.nextInt();
+        scanner.nextLine(); // Consume the newline character
+        if (studentId > 0) {
+          return studentId;
+        }
+        System.out.println("Student ID must be a positive integer. Please enter again.");
+      } catch (InputMismatchException e) {
+        scanner.nextLine();
+        System.out.println("Student ID must be a number. Please enter again.");
+      }
+    }
   }
 
 }

@@ -1,10 +1,12 @@
 package airtribe.learntrack.ui;
 
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
 import airtribe.learntrack.controller.CourseController;
 import airtribe.learntrack.entity.Course;
+import airtribe.learntrack.exception.ValidationException;
 import airtribe.learntrack.service.CourseService;
 
 public class CourseMenuUI {
@@ -24,10 +26,20 @@ public class CourseMenuUI {
     System.out.println("Please select an option from the Course Management Menu:");
     System.out.println("1. Create Course");
     System.out.println("2. List Courses");
-    System.out.println("3. Back to Main Menu");
+    System.out.println("3. Update Course");
+    System.out.println("4. Delete Course");
+    System.out.println("5. Back to Main Menu");
 
-    int courseMenuOption = scanner.nextInt();
-    scanner.nextLine(); // Consume the newline character
+    int courseMenuOption;
+    try {
+      courseMenuOption = scanner.nextInt();
+      scanner.nextLine(); // Consume the newline character
+    } catch (InputMismatchException e) {
+      scanner.nextLine();
+      System.out.println("Invalid option. Please enter a valid number.");
+      this.displayCourseMenu();
+      return;
+    }
 
     switch (courseMenuOption) {
       case 1:
@@ -39,6 +51,14 @@ public class CourseMenuUI {
         this.listCourses();
         break;
       case 3:
+        System.out.println("Update Course Selected");
+        this.updateCourse();
+        break;
+      case 4:
+        System.out.println("Delete Course Selected");
+        this.deleteCourse();
+        break;
+      case 5:
         System.out.println("Back to Main Menu Selected");
         new MenuUI().displayMainMenu();
         break;
@@ -97,11 +117,17 @@ public class CourseMenuUI {
   public int getValidDurationInWeeks() {
     while (true) {
       System.out.println("Enter Course Duration in Weeks:");
-      int durationInWeeks = scanner.nextInt();
-      if (durationInWeeks > 0) {
-        return durationInWeeks;
+      try {
+        int durationInWeeks = scanner.nextInt();
+        scanner.nextLine(); // Consume the newline character
+        if (durationInWeeks > 0) {
+          return durationInWeeks;
+        }
+        System.out.println("Duration in Weeks must be a positive number. Please enter again.");
+      } catch (InputMismatchException e) {
+        scanner.nextLine();
+        System.out.println("Duration in Weeks must be a number. Please enter again.");
       }
-      System.out.println("Duration in Weeks must be a positive number. Please enter again.");
     }
   }
 
@@ -128,6 +154,70 @@ public class CourseMenuUI {
     }
 
     this.displayCourseMenu();
+  }
+
+  public void updateCourse() {
+    int courseId = getValidCourseIdInput();
+    Course existingCourse = CourseMenuUI.courseController.getItemById(courseId);
+    if (existingCourse == null) {
+      System.out.println("Course with ID " + courseId + " not found.");
+      this.displayCourseMenu();
+      return;
+    }
+
+    String courseName = getValidCourseName();
+    String description = getValidDescription();
+    int durationInWeeks = getValidDurationInWeeks();
+
+    Course updatedCoursePayload = new Course();
+    updatedCoursePayload.setCourseName(courseName);
+    updatedCoursePayload.setDescription(description);
+    updatedCoursePayload.setDurationInWeeks(durationInWeeks);
+
+    try {
+      Course updatedCourse = CourseMenuUI.courseController.updateCourse(courseId, updatedCoursePayload);
+      if (updatedCourse != null) {
+        System.out.println("Course updated successfully: " + updatedCourse.getCourseName());
+      } else {
+        System.out.println("Failed to update course.");
+      }
+    } catch (ValidationException e) {
+      System.out.println(e.getMessage());
+    }
+    this.displayCourseMenu();
+  }
+
+  public void deleteCourse() {
+    int courseId = getValidCourseIdInput();
+
+    try {
+      Boolean deleted = CourseMenuUI.courseController.deleteCourse(courseId);
+      if (deleted) {
+        System.out.println("Course deleted successfully.");
+      } else {
+        System.out.println("Course with ID " + courseId + " not found.");
+      }
+    } catch (ValidationException e) {
+      System.out.println(e.getMessage());
+    }
+    this.displayCourseMenu();
+  }
+
+  private int getValidCourseIdInput() {
+    while (true) {
+      System.out.println("Enter Course ID:");
+      try {
+        int courseId = scanner.nextInt();
+        scanner.nextLine(); // Consume the newline character
+        if (courseId > 0) {
+          return courseId;
+        }
+        System.out.println("Course ID must be a positive integer. Please enter again.");
+      } catch (InputMismatchException e) {
+        scanner.nextLine();
+        System.out.println("Course ID must be a number. Please enter again.");
+      }
+    }
   }
 
 }

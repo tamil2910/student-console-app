@@ -24,4 +24,12 @@ public class CourseController {
   public List<Course> coursesList() {
     return this.courseService.readAll();
   }
+
+  public Course getItemById(int id) {
+    return this.courseService.readById(id);
+  }
+
+  public Boolean deleteCourse(int id) {
+    return this.courseService.delete(id);
+  }
 }

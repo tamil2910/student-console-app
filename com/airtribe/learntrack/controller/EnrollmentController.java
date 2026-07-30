@@ -24,4 +24,12 @@ public class EnrollmentController {
   public List<Enrollment> enrollmentsList() {
     return this.enrollmentService.readAll();
   }
+
+  public Enrollment getItemById(int id) {
+    return this.enrollmentService.readById(id);
+  }
+
+  public Boolean deleteEnrollment(int id) {
+    return this.enrollmentService.delete(id);
+  }
 }

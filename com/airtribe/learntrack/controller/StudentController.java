@@ -28,4 +28,8 @@ public class StudentController {
   public Student getItemById(int id){
     return this.studentService.readById(id);
   }
+
+  public Boolean deleteStudent(int id) {
+    return this.studentService.delete(id);
+  }
 }
