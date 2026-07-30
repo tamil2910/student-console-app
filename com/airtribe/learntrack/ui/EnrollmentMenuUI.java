@@ -1,7 +1,11 @@
 package airtribe.learntrack.ui;
 import airtribe.learntrack.service.StudentService;
 import airtribe.learntrack.service.CourseService;
+import airtribe.learntrack.exception.DependencyNotInitializedException;
+import airtribe.learntrack.exception.InvalidInputException;
+import airtribe.learntrack.exception.ValidationException;
 import java.util.List;
+import java.util.InputMismatchException;
 import java.util.Scanner;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -35,8 +39,16 @@ public class EnrollmentMenuUI {
     System.out.println("2. List Enrollments");
     System.out.println("3. Back to Main Menu");
 
-    int studentMenuOption = scanner.nextInt();
-    scanner.nextLine(); // Consume the newline character
+    int studentMenuOption;
+    try {
+      studentMenuOption = scanner.nextInt();
+      scanner.nextLine(); // Consume the newline character
+    } catch (InputMismatchException e) {
+      scanner.nextLine();
+      System.out.println("Invalid option. Please enter a valid number.");
+      this.displayEnrollmentMenu();
+      return;
+    }
 
     switch (studentMenuOption) {
       case 1:
@@ -58,55 +70,79 @@ public class EnrollmentMenuUI {
   }
 
   public void createEnrollment() {
-    int studentId = getValidStudentId();
-    int courseId = getValidCourseId();
-    Date enrollmentDate = getValidEnrollmentDate();
-    EnrollmentStatus status = getValidStatus();
+    try {
+      int studentId = getValidStudentId();
+      int courseId = getValidCourseId();
+      Date enrollmentDate = getValidEnrollmentDate();
+      EnrollmentStatus status = getValidStatus();
 
-    Enrollment enrollment = new Enrollment(studentId, courseId, enrollmentDate, status);
-    Enrollment createdEnrollment = EnrollmentMenuUI.enrollmentController.createEnrollment(enrollment);
-    if (createdEnrollment != null) {
-      System.out.println("Enrollment created successfully: " + createdEnrollment.getId());
-    } else {
-      System.out.println("Failed to create enrollment.");
+      Enrollment enrollment = new Enrollment(studentId, courseId, enrollmentDate, status);
+      Enrollment createdEnrollment = EnrollmentMenuUI.enrollmentController.createEnrollment(enrollment);
+      if (createdEnrollment != null) {
+        System.out.println("Enrollment created successfully: " + createdEnrollment.getId());
+      } else {
+        System.out.println("Failed to create enrollment.");
+      }
+    } catch (ValidationException | DependencyNotInitializedException | InvalidInputException e) {
+      System.out.println(e.getMessage());
     }
     this.displayEnrollmentMenu();
   }
 
   public int getValidStudentId() {
-    int studentId;
+    if (studentService == null) {
+      throw new DependencyNotInitializedException("Student service is not initialized.");
+    }
     while (true) {
       System.out.println("Enter Student ID:");
-      studentId = scanner.nextInt();
-      scanner.nextLine(); // Consume the newline character
-      if (studentId > 0) {
-        if (studentService.readById(studentId) != null) {
-          break;
-        } else {
-          System.out.println("Student ID does not exist. Please enter again.");
-        }
+      int studentId;
+      try {
+        studentId = scanner.nextInt();
+        scanner.nextLine(); // Consume the newline character
+      } catch (InputMismatchException e) {
+        scanner.nextLine();
+        throw new InvalidInputException("Student ID must be a number.", e);
       }
-      System.out.println("Student ID must be a positive integer. Please enter again.");
+
+      if (studentId <= 0) {
+        System.out.println("Student ID must be a positive integer. Please enter again.");
+        continue;
+      }
+
+      if (studentService.readById(studentId) != null) {
+        return studentId;
+      }
+
+      System.out.println("Student ID does not exist. Please enter again.");
     }
-    return studentId;
   }
 
   public int getValidCourseId() {
-    int courseId;
+    if (courseService == null) {
+      throw new DependencyNotInitializedException("Course service is not initialized.");
+    }
     while (true) {
       System.out.println("Enter Course ID:");
-      courseId = scanner.nextInt();
-      scanner.nextLine(); // Consume the newline character
-      if (courseId > 0) {
-        if (courseService.readById(courseId) != null) {
-          break;
-        } else {
-          System.out.println("Course ID does not exist. Please enter again.");
-        }
+      int courseId;
+      try {
+        courseId = scanner.nextInt();
+        scanner.nextLine(); // Consume the newline character
+      } catch (InputMismatchException e) {
+        scanner.nextLine();
+        throw new InvalidInputException("Course ID must be a number.", e);
       }
-      System.out.println("Course ID must be a positive integer. Please enter again.");
+
+      if (courseId <= 0) {
+        System.out.println("Course ID must be a positive integer. Please enter again.");
+        continue;
+      }
+
+      if (courseService.readById(courseId) != null) {
+        return courseId;
+      }
+
+      System.out.println("Course ID does not exist. Please enter again.");
     }
-    return courseId;
   }
 
   public Date getValidEnrollmentDate() {
