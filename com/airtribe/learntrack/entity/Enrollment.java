@@ -3,8 +3,8 @@ package airtribe.learntrack.entity;
 import java.util.Date;
 
 public class Enrollment extends BaseModel {
-  private Student student;
-  private Course course;
+  private int studentId;
+  private int courseId;
   private Date enrollmentDate;
   private EnrollmentStatus status;
 
@@ -16,9 +16,9 @@ public class Enrollment extends BaseModel {
 
   public Enrollment() {}
 
-  public Enrollment(Student student, Course course, Date enrollmentDate, EnrollmentStatus status) {
-    this.student = student;
-    this.course = course;
+  public Enrollment(int studentId, int courseId, Date enrollmentDate, EnrollmentStatus status) {
+    this.studentId = studentId;
+    this.courseId = courseId;
     this.enrollmentDate = enrollmentDate;
     this.status = status;
   }
@@ -27,12 +27,12 @@ public class Enrollment extends BaseModel {
     return super.getId();
   }
 
-  public Student getStudent() {
-    return student;
+  public int getStudentId() {
+    return studentId;
   }
 
-  public Course getCourse() {
-    return course;
+  public int getCourseId() {
+    return courseId;
   }
 
   public Date getEnrollmentDate() {
@@ -44,12 +44,12 @@ public class Enrollment extends BaseModel {
   }
 
 
-  public void setStudent(Student student) {
-    this.student = student;
+  public void setStudentId(int studentId) {
+    this.studentId = studentId;
   }
 
-  public void setCourse(Course course) {
-    this.course = course;
+  public void setCourseId(int courseId) {
+    this.courseId = courseId;
   }
 
   public void setEnrollmentDate(Date enrollmentDate) {

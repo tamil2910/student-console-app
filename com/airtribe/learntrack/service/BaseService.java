@@ -33,4 +33,8 @@ public class BaseService<T> {
     return new ArrayList<>(entityList);
   }
 
+  public T getItemById(int id) {
+    return entityList.size() > id && id >= 0 ? entityList.get(id) : null;
+  }
+
 }

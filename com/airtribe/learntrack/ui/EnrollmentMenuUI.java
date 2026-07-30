@@ -1,0 +1,152 @@
+package airtribe.learntrack.ui;
+import airtribe.learntrack.service.StudentService;
+import airtribe.learntrack.service.CourseService;
+import java.util.List;
+import java.util.Scanner;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import airtribe.learntrack.controller.EnrollmentController;
+import airtribe.learntrack.entity.Enrollment;
+import airtribe.learntrack.entity.Enrollment.EnrollmentStatus;
+import airtribe.learntrack.service.EnrollmentService;
+
+public class EnrollmentMenuUI {
+
+  private static Enrollment enrollment = new Enrollment();
+  private static EnrollmentController enrollmentController = new EnrollmentController(new EnrollmentService());
+  private StudentService studentService;
+  private CourseService courseService;
+  private static final Scanner scanner = new Scanner(System.in);
+
+  // public EnrollmentMenuUI() {}
+
+  public EnrollmentMenuUI(Enrollment enrollment, EnrollmentController enrollmentController, StudentService studentService, CourseService courseService) {
+    EnrollmentMenuUI.enrollment = enrollment;
+    EnrollmentMenuUI.enrollmentController = enrollmentController;
+    this.studentService = studentService;
+    this.courseService = courseService;
+  }
+
+  public void displayEnrollmentMenu() {
+    System.out.println("Please select an option from the Enrollment Management Menu:");
+    System.out.println("1. Create Enrollment");
+    System.out.println("2. List Enrollments");
+    System.out.println("3. Back to Main Menu");
+
+    int studentMenuOption = scanner.nextInt();
+    scanner.nextLine(); // Consume the newline character
+
+    switch (studentMenuOption) {
+      case 1:
+        System.out.println("Create Enrollment Selected");
+        this.createEnrollment();
+        break;
+      case 2:
+        System.out.println("List Enrollments Selected");
+        this.listEnrollments();
+        break;
+      case 3:
+        System.out.println("Back to Main Menu Selected");
+        new MenuUI().displayMainMenu();
+        break;
+      default:
+        System.out.println("Invalid Option");
+        break;
+    }
+  }
+
+  public void createEnrollment() {
+    int studentId = getValidStudentId();
+    int courseId = getValidCourseId();
+    Date enrollmentDate = getValidEnrollmentDate();
+    EnrollmentStatus status = getValidStatus();
+
+    Enrollment enrollment = new Enrollment(studentId, courseId, enrollmentDate, status);
+    Enrollment createdEnrollment = EnrollmentMenuUI.enrollmentController.createEnrollment(enrollment);
+    if (createdEnrollment != null) {
+      System.out.println("Enrollment created successfully: " + createdEnrollment.getId());
+    } else {
+      System.out.println("Failed to create enrollment.");
+    }
+    this.displayEnrollmentMenu();
+  }
+
+  public int getValidStudentId() {
+    int studentId;
+    while (true) {
+      System.out.println("Enter Student ID:");
+      studentId = scanner.nextInt();
+      scanner.nextLine(); // Consume the newline character
+      if (studentId > 0) {
+        if (studentService.readById(studentId) != null) {
+          break;
+        } else {
+          System.out.println("Student ID does not exist. Please enter again.");
+        }
+      }
+      System.out.println("Student ID must be a positive integer. Please enter again.");
+    }
+    return studentId;
+  }
+
+  public int getValidCourseId() {
+    int courseId;
+    while (true) {
+      System.out.println("Enter Course ID:");
+      courseId = scanner.nextInt();
+      scanner.nextLine(); // Consume the newline character
+      if (courseId > 0) {
+        if (courseService.readById(courseId) != null) {
+          break;
+        } else {
+          System.out.println("Course ID does not exist. Please enter again.");
+        }
+      }
+      System.out.println("Course ID must be a positive integer. Please enter again.");
+    }
+    return courseId;
+  }
+
+  public Date getValidEnrollmentDate() {
+    Date enrollmentDate;
+    SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+    dateFormat.setLenient(false);
+    while (true) {
+      System.out.println("Enter Enrollment Date (dd-MM-yyyy):");
+      String dateInput = scanner.nextLine();
+      try {
+        enrollmentDate = dateFormat.parse(dateInput);
+        break;
+      } catch (ParseException e) {
+        System.out.println("Invalid date format. Please enter again.");
+      }
+    }
+    return enrollmentDate;
+  }
+
+  public EnrollmentStatus getValidStatus() {
+    while (true) {
+      System.out.println("Enter Status (ACTIVE, COMPLETED, CANCELLED):");
+      String statusInput = scanner.nextLine().toUpperCase();
+      try {
+        return EnrollmentStatus.valueOf(statusInput);
+      } catch (IllegalArgumentException e) {
+        System.out.println("Invalid status. Please enter again.");
+      }
+    }
+  }
+
+  public void listEnrollments() {
+    List<Enrollment> allEnrollments = EnrollmentMenuUI.enrollmentController.enrollmentsList();
+    for (Enrollment enrollment : allEnrollments) {
+      System.out.println("Enrollments: ");
+      System.out.println("ID: " + enrollment.getId() + ",\n Student ID: " + enrollment.getStudentId() + ",\n Course ID: " + enrollment.getCourseId() + ",\n Enrollment Date: " + enrollment.getEnrollmentDate() + ",\n Status: " + enrollment.getStatus());
+      System.out.println("-----------------------------------");
+    }
+
+    this.displayEnrollmentMenu();
+  }
+
+}

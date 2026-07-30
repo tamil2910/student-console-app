@@ -24,4 +24,8 @@ public class StudentController {
   public List<Student> studentsList() {
     return this.studentService.readAll();
   }
+
+  public Student getItemById(int id){
+    return this.studentService.readById(id);
+  }
 }

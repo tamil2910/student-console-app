@@ -42,8 +42,7 @@ public class StudentService extends BaseService<Student> implements CrudMethodsI
 
   @Override
   public Student readById(int id) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'readById'");
+    return getItemById(id);
   }
 
   @Override
