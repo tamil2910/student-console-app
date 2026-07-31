@@ -50,6 +50,7 @@ Note: This app uses in-memory storage. Data is not persisted after the program e
 - Java JDK 21 or above
 - Terminal (PowerShell, CMD, or Bash)
 
+
 ### Compile
 
 Run from project root:
